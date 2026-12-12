@@ -1,7 +1,7 @@
 const path = require("node:path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { getAudioPath } = require("../src/audio");
+const { getAudioPath, firstChinese } = require("../src/audio");
 const { AUDIO_CACHE_DIR } = require("../src/config");
 
 test("词条含路径分隔符时不会拼出缓存目录之外的路径", () => {
@@ -11,6 +11,16 @@ test("词条含路径分隔符时不会拼出缓存目录之外的路径", () =>
   }
 });
 
-test("普通单词的缓存文件名保持不变", () => {
-  assert.equal(path.basename(getAudioPath("hello")), "hello.mp3");
+test("普通单词的缓存文件名带 edge- 前缀", () => {
+  assert.equal(path.basename(getAudioPath("hello")), "edge-hello.mp3");
+});
+
+test("只取第一个中文释义", () => {
+  assert.equal(firstChinese("取消， 撤销， 删去 (vt.)"), "取消");
+  assert.equal(firstChinese("分析； 分解， 解析 (vt.)"), "分析");
+  assert.equal(firstChinese("损失函数"), "损失函数");
+  assert.equal(firstChinese("接受-拒绝抽样法/接受-拒绝采样法"), "接受-拒绝抽样法");
+  assert.equal(firstChinese("取消 (vt.)"), "取消");
+  assert.equal(firstChinese("n. 取消，撤销"), "取消");
+  assert.equal(firstChinese("cancel"), "");
 });

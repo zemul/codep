@@ -35,7 +35,7 @@ const {
   reviewResultDictId,
 } = require("../practice");
 const { clearScreen, moveTo, hideCursor, showCursor, centerPad, write, c } = require("../terminal");
-const { speak: playSpeech, prefetch, playSound: playEffect, ensureSoundFiles, hasAudioPlayer } = require("../audio");
+const { speak: playSpeech, speakWord: playWord, prefetchWord, playSound: playEffect, ensureSoundFiles, hasAudioPlayer, warmUp } = require("../audio");
 const { focusAIPane, focusPracticePane, readAIState } = require("../ai-state");
 const { createRenderer } = require("./render");
 
@@ -148,7 +148,8 @@ function playSound(type) {
 }
 
 function prefetchNext() {
-  prefetch(chapterWords[wordIndex + 1]?.word);
+  const next = chapterWords[wordIndex + 1];
+  if (next) prefetchWord(next.word, next.meaning);
 }
 
 
@@ -259,13 +260,19 @@ function nextWord() {
   wordHadError = false;
   startTime = Date.now();
   renderPractice();
-  speak(currentWord.word);
+  // 认词模式或手动隐藏释义时不给中文，免得直接剧透答案。
+  if (sessionLearningMode === LEARNING_MODES.SPELLING && !hideMeaning) {
+    playWord(currentWord.word, currentWord.meaning, autoSpeak);
+  } else {
+    speak(currentWord.word);
+  }
   prefetchNext();
 }
 
 function handleChar(ch) {
   if (errorFlash) return;
   const expected = currentWord.word[cursorPos];
+  if (!expected) return; // 词已完成、等待切下一词的 500ms 内按键，忽略
   if (ch.toLowerCase() === expected.toLowerCase()) {
     cursorPos++;
     playSound("key");
@@ -358,6 +365,7 @@ function wordError() {
   stats.streak = 0;
   errorFlash = true;
   playSound("wrong");
+  speak(currentWord.word); // 打错时重读标准发音，方便闭眼听写
   renderPractice();
 
   // 标记本词出错过（最终在 wordCompleted 里统一记录）
@@ -463,8 +471,8 @@ function handleChapterMenu(key, code) {
 }
 
 function handlePracticeInput(key, code) {
-  // Ctrl+S 静音
-  if (code === 19) { autoSpeak = !autoSpeak; saveSettings(); renderPractice(); return; }
+  // Ctrl+P / Ctrl+S 开关单词发音（Ctrl+S 在部分终端会被流控吞掉）
+  if (code === 16 || code === 19) { autoSpeak = !autoSpeak; saveSettings(); renderPractice(); return; }
   // Ctrl+F 专注模式（练完整章再切回）
   if (code === 6) {
     focusMode = !focusMode;
@@ -627,6 +635,9 @@ if (!hasAudioPlayer()) {
   autoSpeak = false;
   keySoundsEnabled = false;
 }
+
+// 提前把 Windows 常驻播放器拉起来，第一个词的发音就不用等进程启动。
+if (autoSpeak) warmUp();
 
 process.stdin.setRawMode(true);
 process.stdin.resume();

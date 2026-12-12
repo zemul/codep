@@ -10,6 +10,9 @@
     "start": "./codep.sh",
     "test": "node --test"
   },
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  },
   "keywords": ["english", "typing", "practice", "claude", "ai", "terminal"],
   "author": "",
   "license": "MIT"
