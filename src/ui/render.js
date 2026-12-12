@@ -246,14 +246,14 @@ function renderPractice() {
   moveTo(rows - 1, 1);
   const items = sessionLearningMode === LEARNING_MODES.CARD
     ? (cardRevealed
-      ? ["J 认识", "K 模糊", "L 不认识", "Tab 重读", `^F ${focusMode ? "关专注" : "开专注"}`, `^S ${autoSpeak ? "静音" : "开声"}`, "Esc 退出"]
-      : ["Enter/Space 查看释义", "Tab 重读", `^F ${focusMode ? "关专注" : "开专注"}`, `^S ${autoSpeak ? "静音" : "开声"}`, "Esc 退出"])
+      ? ["J 认识", "K 模糊", "L 不认识", "Tab 重读", `^F ${focusMode ? "关专注" : "开专注"}`, `^P ${autoSpeak ? "关发音" : "开发音"}`, "Esc 退出"]
+      : ["Enter/Space 查看释义", "Tab 重读", `^F ${focusMode ? "关专注" : "开专注"}`, `^P ${autoSpeak ? "关发音" : "开发音"}`, "Esc 退出"])
     : [
       "Tab 偷看",
       `^H ${hardMode ? "显示词" : "隐藏词"}`,
       `^D ${hideMeaning ? "显示释义" : "隐藏释义"}`,
       `^F ${focusMode ? "关专注" : "开专注"}`,
-      `^S ${autoSpeak ? "静音" : "开声"}`,
+      `^P ${autoSpeak ? "关发音" : "开发音"}`,
       "Esc 退出",
     ];
   const help = items.join("  ");
