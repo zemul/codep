@@ -33,6 +33,7 @@ const {
   cardResult,
   cardRatingForKey,
   reviewResultDictId,
+  normalizeChar,
 } = require("../practice");
 const { clearScreen, moveTo, hideCursor, showCursor, centerPad, write, c } = require("../terminal");
 const { speak: playSpeech, prefetch, playSound: playEffect, ensureSoundFiles, hasAudioPlayer } = require("../audio");
@@ -266,7 +267,8 @@ function nextWord() {
 function handleChar(ch) {
   if (errorFlash) return;
   const expected = currentWord.word[cursorPos];
-  if (ch.toLowerCase() === expected.toLowerCase()) {
+  if (!expected) return; // 词已完成、等待切下一词的 500ms 内按键，忽略
+  if (normalizeChar(ch) === normalizeChar(expected)) {
     cursorPos++;
     playSound("key");
     if (cursorPos >= currentWord.word.length) { wordCompleted(); }

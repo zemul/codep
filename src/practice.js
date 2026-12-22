@@ -75,6 +75,14 @@ function reviewResultDictId(word, fallbackDictId) {
   return word?.dictId || fallbackDictId;
 }
 
+/**
+ * 词典词条可能含 en dash（如 "Karush–Kuhn–Tucker"）等键盘打不出的连接号，
+ * 逐字比对时统一按普通连字符处理。
+ */
+function normalizeChar(ch) {
+  return ch.toLowerCase().replace(/[–—―−‑]/g, "-");
+}
+
 module.exports = {
   LEARNING_MODES,
   normalizeLearningMode,
@@ -86,4 +94,5 @@ module.exports = {
   cardResult,
   cardRatingForKey,
   reviewResultDictId,
+  normalizeChar,
 };
