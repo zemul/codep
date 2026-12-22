@@ -9,6 +9,7 @@ const {
   cardResult,
   cardRatingForKey,
   reviewResultDictId,
+  normalizeChar,
 } = require("../src/practice");
 
 test("旧设置或未知设置默认使用拼写强化", () => {
@@ -20,6 +21,14 @@ test("旧设置或未知设置默认使用拼写强化", () => {
 test("学习方式可以在两种模式间切换", () => {
   assert.equal(toggleLearningMode("spelling"), "card");
   assert.equal(toggleLearningMode("card"), "spelling");
+});
+
+test("en dash 等连接号按普通连字符比对", () => {
+  // "Karush–Kuhn–Tucker" 这类词条，键盘只能打出普通连字符
+  assert.equal(normalizeChar("–"), normalizeChar("-"));
+  assert.equal(normalizeChar("—"), "-");
+  assert.equal(normalizeChar("A"), "a");
+  assert.notEqual(normalizeChar("a"), "b");
 });
 
 test("不认识约三个词后重复，且最多重复两次", () => {
